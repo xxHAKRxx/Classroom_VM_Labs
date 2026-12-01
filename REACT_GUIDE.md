@@ -1586,7 +1586,7 @@ and `python manage.py migrate`.
 | Console: `Cannot use import statement outside a module` | The `<script>` tag for `workspace.js` is missing `type="module"`. |
 | Red box: `Couldn't load the labs: 403 Forbidden from /api/labs/` | You're not logged in (or your session expired). Log in again. |
 | Red box: `... 404 Not Found from /api/labs/...` | The API URLs aren't in `labs/urls.py`, or they're different from the paths in `App.jsx`. |
-| Sidebar is empty, no error | The database has no labs. Run `python manage.py load_sample_labs`, or add one in the admin. |
+| Sidebar is empty, no error; tasks and VM stay on “Loading...” | The API returned no labs, so there is no lab to select. The workspace now shows an empty-state message. Add a lab in the admin, or run `python manage.py load_sample_labs` to replace the current lab data with the sample labs. |
 | `no such table: labs_lab` | You didn't run `python manage.py makemigrations labs` and `python manage.py migrate`. |
 | Changes to `.jsx` files don't show up | Is `npm run watch` running, and did it finish rebuilding? Then hard-reload the page with **Ctrl+F5** (or **Ctrl+Shift+R**) so the browser doesn't use an old copy of `workspace.js`. |
 | A tutorial's code tries to fetch `http://localhost:8000/...` or mentions CORS | That's the other architecture (see *How this differs from a React tutorial*). Use plain paths like `/api/labs/`; no CORS setup is needed here. |
