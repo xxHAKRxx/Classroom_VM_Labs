@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Classroom{% endblock title %}
+
+{% block content %}
+    <h1>{{ Classroom.class_name }}</h1>
+    <h2>{{ Classroom.instructor }} - {{ Classroom.crn }}</h2>
+
+    {% for Lab in Classroom.Lab.all %}
+        <div>
+            <h2>{{ Lab.title }}</h2>
+            <p>{{ Lab.description }}</p>
+            <hr>
+        </div>
+    {% end for %}
+{% endblock content %}

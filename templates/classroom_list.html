@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock title %}
+
+{% block content %}
+    {% if user.is_authenticated %}
+        <h1>Welcome, {{ user.first_name }}!</h1>
+    {% else %}
+        <h1>Welcome, User!</h1>
+        <p>Please sign in to view your classes.</p>
+    {% endif %}
+
+    <h1>My Classes</h1>
+    {% for Classroom in Classroom_list %}
+        <div class="classroom-entry" >
+            <h2>{{ Classroom.class_name }}</h2>
+            <h3>{{ Classroom.instructor }} - {{ Classroom.crn }}</h3>
+            <p>Score: {{ Classroom.earned_points }}/{{ Classroom.max_points }} - {{ Classroom.score }}%</p>
+            <hr>
+        </div>
+    {% endfor %}
+{% endblock content %}
