@@ -4,14 +4,14 @@ ClassroomVMApp
 4-12-2026
 """
 
-from django import forms
+# from django import forms
 
-from .models import Submission
+# from .models import Submission
 
 
-class SubmissionForm(forms.ModelForm):
-    """Submission Form"""
+# class SubmissionForm(forms.ModelForm):
+#     """Submission Form"""
 
-    class Meta:
-        model = Submission
-        fields = {"input_flag"}
+#     class Meta:
+#         model = Submission
+#         fields = {"input_flag"}

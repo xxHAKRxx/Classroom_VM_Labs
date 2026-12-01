@@ -10,6 +10,7 @@ import VmPane from './VmPane.jsx';
 export default function App({ vms }) {
   // ---- State ----
   const [labs, setLabs] = useState([]);               // short list for the sidebar
+  const [labsLoaded, setLabsLoaded] = useState(false);
   const [selectedId, setSelectedId] = useState(null); // id of the lab the student clicked
   const [lab, setLab] = useState(null);               // full details of that lab (null = loading)
   const [done, setDone] = useState({});               // finished tasks, e.g. { 1: true, 4: true }
@@ -21,6 +22,7 @@ export default function App({ vms }) {
     getJSON('/api/labs/')
       .then((data) => {
         setLabs(data);
+        setLabsLoaded(true);
         if (data.length > 0) setSelectedId(data[0].id); // start on the first lab
       })
       .catch((err) => setError(err.message));
@@ -58,6 +60,17 @@ export default function App({ vms }) {
   // ---- What to draw ----
   if (error) {
     return <div className="alert alert-danger m-3">Couldn't load the labs: {error}</div>;
+  }
+
+  if (labsLoaded && labs.length === 0) {
+    return (
+      <div className="flex-grow-1 d-flex align-items-center justify-content-center p-4 text-body-secondary text-center" role="status">
+        <div>
+          <h2 className="h5">No labs available</h2>
+          <p className="mb-0">Ask an instructor to add a lab, then refresh this page.</p>
+        </div>
+      </div>
+    );
   }
 
   // <> ... </> is a "fragment": it groups the three columns without adding an extra <div>,
