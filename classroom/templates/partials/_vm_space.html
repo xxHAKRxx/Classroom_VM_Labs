@@ -1,0 +1,30 @@
+{% comment %}
+Lee Kusowski
+ClassroomVMApp
+10-12-2026
+{% endcomment %}
+
+<main class="vm-pane d-flex flex-column p-0">
+    <div class="d-flex align-items-center gap-2 px-3 py-2 bg-body border-bottom">
+    <span class="badge text-bg-success" id="vmStatus"><i class="bi bi-circle-fill me-1 small"></i>Running</span>
+    <span class="fw-semibold small" id="vmName">ubuntu-lab-01</span>
+    <div class="ms-auto btn-group btn-group-sm">
+        <button class="btn btn-outline-secondary" id="reloadVm" title="Reconnect"><i
+            class="bi bi-arrow-clockwise"></i></button>
+        <button class="btn btn-outline-secondary" title="Reset VM"><i class="bi bi-arrow-counterclockwise"></i>
+        Reset</button>
+        <button class="btn btn-outline-secondary" id="fullscreenVm" title="Fullscreen"><i
+            class="bi bi-arrows-fullscreen"></i></button>
+    </div>
+    </div>
+
+    <div class="vm-frame-wrap" id="vmFrameWrap">
+    <div class="vm-placeholder" id="vmPlaceholder">
+        <i class="bi bi-display fs-1 mb-2"></i>
+        <div>No VM URL set for this lab</div>
+        <small>Set <code>vmUrl</code> on the lab to embed the console here</small>
+    </div>
+    <iframe id="vmFrame" title="Virtual machine console"
+        allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+    </div>
+</main>

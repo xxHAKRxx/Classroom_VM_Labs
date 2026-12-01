@@ -11,8 +11,8 @@ from django.views.generic import ListView, CreateView, DetailView, FormView
 from django.views.generic.detail import SingleObjectMixin
 from django.views.generic.edit import UpdateView, DeleteView
 
-from .models import Classroom, Exercise, Task, Submission
-from .forms import SubmissionForm
+from .models import Classroom
+# from .forms import SubmissionForm
 
 
 class ClassroomListView(LoginRequiredMixin, ListView):
@@ -73,84 +73,12 @@ class ClassroomDetailExerciseListView(LoginRequiredMixin, DetailView):
     template_name = "classroom_detail_exercise_list.html"
 
 
-class ExerciseUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
-    """Exercise Update View"""
+# class ExerciseUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+#     """Exercise Update View"""
 
-    model = Exercise
-    template_name = "exercise_edit.html"
-    success_url = reverse_lazy("classroom_detail_exercise_list")
-    fields = (
-        "body",
-    )
-
-    def test_func(self):
-        '''User should be Admin'''
-# TODO: User should be Admin
-
-
-class ExerciseDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
-    """Exercise Delete View"""
-
-    model = Exercise
-    template_name = "exercise_delete.html"
-    success_url = reverse_lazy("classroom_detail_exercise_list")
-
-    def test_func(self):
-        '''User should be Admin'''
-# TODO: User should be Admin
-
-
-class ExerciseCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
-    """Exercise Create View"""
-
-    model = Exercise
-    template_name = "exercise_new.html"
-    success_url = reverse_lazy("classroom_detail_exercise_list")
-    fields = (
-        "body",
-    )
-
-    def test_func(self):
-        '''User should be Admin'''
-# TODO: User should be Admin
-
-    def form_valid(self, form):
-        """
-        Form Valid:
-        - User is Author or Superuser
-        - Exercise has a description
-        - Exercise has URL
-        - VM URL is available
-        """
-
-        form.instance.author = self.request.user
-# TODO: Form Valid Exercise
-        return super().form_valid(form)
-
-
-class SubmissionCreateExerciseDetailTaskListView(LoginRequiredMixin, DetailView):
-    '''
-    Exercise Detail / Task List / Submission Create View
-    List of Tasks through Submission Subclassing
-    Submission Form Create
-    '''
-
-    model = Exercise
-    template_name = "submission_create_exercise_detail_task_list.html"
-    context_object_name = "exercise"
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["form"] = SubmissionForm()
-        return context
-
-
-# class TaskUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
-#     """Task Update View"""
-
-#     model = Task
-#     template_name = "task_edit.html"
-#     success_url = reverse_lazy("task_list")
+#     model = Exercise
+#     template_name = "exercise_edit.html"
+#     success_url = reverse_lazy("classroom_detail_exercise_list")
 #     fields = (
 #         "body",
 #     )
@@ -160,61 +88,133 @@ class SubmissionCreateExerciseDetailTaskListView(LoginRequiredMixin, DetailView)
 # # TODO: User should be Admin
 
 
-# class TaskDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
-#     """Task Delete View"""
+# class ExerciseDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+#     """Exercise Delete View"""
 
-#     model = Task
-#     template_name = "task_delete.html"
-#     success_url = reverse_lazy("task_list")
+#     model = Exercise
+#     template_name = "exercise_delete.html"
+#     success_url = reverse_lazy("classroom_detail_exercise_list")
 
 #     def test_func(self):
 #         '''User should be Admin'''
 # # TODO: User should be Admin
 
 
-# class TaskCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
-#     """Task Create View"""
+# class ExerciseCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
+#     """Exercise Create View"""
 
-#     model = Task
-#     template_name = "task_new.html"
-#     success_url = reverse_lazy("task_list")
+#     model = Exercise
+#     template_name = "exercise_new.html"
+#     success_url = reverse_lazy("classroom_detail_exercise_list")
 #     fields = (
 #         "body",
-#         "image_url",
 #     )
 
 #     def test_func(self):
 #         '''User should be Admin'''
 # # TODO: User should be Admin
 
-    def form_valid(self, form):
-        """
-        Form Valid:
-        - User is Author or Superuser
-        - Task has a Flag
-        """
+#     def form_valid(self, form):
+#         """
+#         Form Valid:
+#         - User is Author or Superuser
+#         - Exercise has a description
+#         - Exercise has URL
+#         - VM URL is available
+#         """
 
-        form.instance.author = self.request.user
-# TODO: Form Valid Task
-        return super().form_valid(form)
-
-
-class ExerciseDetailSubmissionListView(LoginRequiredMixin, View):
-    '''List View of All Submissions for a Single Exercise'''
-
-    model = Exercise
-    template_name = "exercise_detail_submission_list.html"
+#         form.instance.author = self.request.user
+# # TODO: Form Valid Exercise
+#         return super().form_valid(form)
 
 
-class SubmissionDetailView(LoginRequiredMixin, View):
-    '''Submission Detail View'''
+# class SubmissionCreateExerciseDetailTaskListView(LoginRequiredMixin, DetailView):
+#     '''
+#     Exercise Detail / Task List / Submission Create View
+#     List of Tasks through Submission Subclassing
+#     Submission Form Create
+#     '''
 
-    model = Submission
-    template_name = "submission_detail.html"
+#     model = Exercise
+#     template_name = "submission_create_exercise_detail_task_list.html"
+#     context_object_name = "exercise"
+
+#     def get_context_data(self, **kwargs):
+#         context = super().get_context_data(**kwargs)
+#         context["form"] = SubmissionForm()
+#         return context
 
 
-class StudentListView(LoginRequiredMixin, View):
-    '''Roster of Students in a Class with Grades'''
+# # class TaskUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+# #     """Task Update View"""
 
-    model = Classroom
-    template_name = "student_list.html"
+# #     model = Task
+# #     template_name = "task_edit.html"
+# #     success_url = reverse_lazy("task_list")
+# #     fields = (
+# #         "body",
+# #     )
+
+# #     def test_func(self):
+# #         '''User should be Admin'''
+# # # TODO: User should be Admin
+
+
+# # class TaskDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+# #     """Task Delete View"""
+
+# #     model = Task
+# #     template_name = "task_delete.html"
+# #     success_url = reverse_lazy("task_list")
+
+# #     def test_func(self):
+# #         '''User should be Admin'''
+# # # TODO: User should be Admin
+
+
+# # class TaskCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
+# #     """Task Create View"""
+
+# #     model = Task
+# #     template_name = "task_new.html"
+# #     success_url = reverse_lazy("task_list")
+# #     fields = (
+# #         "body",
+# #         "image_url",
+# #     )
+
+# #     def test_func(self):
+# #         '''User should be Admin'''
+# # # TODO: User should be Admin
+
+#     def form_valid(self, form):
+#         """
+#         Form Valid:
+#         - User is Author or Superuser
+#         - Task has a Flag
+#         """
+
+#         form.instance.author = self.request.user
+# # TODO: Form Valid Task
+#         return super().form_valid(form)
+
+
+# class ExerciseDetailSubmissionListView(LoginRequiredMixin, View):
+#     '''List View of All Submissions for a Single Exercise'''
+
+#     model = Exercise
+#     template_name = "exercise_detail_submission_list.html"
+
+
+# class SubmissionDetailView(LoginRequiredMixin, View):
+#     '''Submission Detail View'''
+
+#     model = Submission
+#     template_name = "submission_detail.html"
+
+
+# class StudentListView(LoginRequiredMixin, View):
+#     '''Roster of Students in a Class with Grades'''
+
+#     model = Classroom
+#     template_name = "student_list.html"

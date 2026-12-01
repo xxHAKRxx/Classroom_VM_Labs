@@ -144,7 +144,7 @@ AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
 ]
 LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "workspace"
+LOGIN_REDIRECT_URL = "classroom_list"
 LOGOUT_REDIRECT_URL = "login"
 
 # Django REST Framework
