@@ -49,6 +49,8 @@ INSTALLED_APPS = [
     "labs",
     "django.contrib.staticfiles",
     "rest_framework",
+    # My Apps
+    "classroom",
 ]
 
 MIDDLEWARE = [

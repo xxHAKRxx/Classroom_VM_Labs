@@ -1,7 +1,10 @@
 from django.db import models
+from django.apps import apps
 
 
 class Lab(models.Model):
+    classroom = models.ForeignKey(apps.get_model("classroom", "Classroom", False),
+                                   on_delete=models.CASCADE, related_name="labs")
     title = models.CharField(max_length=100)
     icon = models.CharField(max_length=50, default="bi-terminal")  # a Bootstrap Icons class
     description = models.TextField(blank=True)
