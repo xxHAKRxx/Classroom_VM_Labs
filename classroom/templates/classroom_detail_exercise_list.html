@@ -5,7 +5,7 @@ ClassroomVMApp
 4-06-2026
 {% endcomment %}
 
-{% block title %}{{ classroom.class_name }} - Exercise List{% endblock title %}
+{% block title %}{{ classroom.class_name }} Labs{% endblock title %}
 
 {% comment %} {% block breadcrumbs %}
 <li class="breadcrumb-item">
@@ -21,10 +21,6 @@ ClassroomVMApp
         <div class="px-4 py-5 my-5 text-center">
             <h1>{{ classroom.class_name }}</h1>
             <h5>{{ classroom.instructor }} - {{ classroom.crn }}</h5>
-                <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
-                    {% comment %} <button type="button" class="btn btn-primary btn-lg px-4 gap-3">Primary button</button>
-                    <button type="button" class="btn btn-outline-secondary btn-lg px-4">Secondary</button> {% endcomment %}
-                </div>
         </div>
     </div>
 
