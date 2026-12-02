@@ -22,6 +22,11 @@ ClassroomVMApp
         </div>
     </div>
 
+    {% if request.user.is_staff %}
+        <a class="btn btn-success" href="{% url 'admin:index' %}">Modify Classes</a>
+    {% endif %}
+    <hr>
+
     <div class='row'>
         <div class='col-12'>
             {% for classroom in classroom_list %}
