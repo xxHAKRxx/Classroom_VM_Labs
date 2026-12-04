@@ -4,7 +4,7 @@ ClassroomVMApp
 4-06-2026
 {% endcomment %}
 
-
+{% comment %}
 <div class="card-header d-flex flex-wrap justify-content-center py-3">
   <h5 class="card-text d-flex align-items-center mb-3 mb-md-0 me-md-auto">
     {{ exercise.exercise_name }}
@@ -30,3 +30,17 @@ ClassroomVMApp
 </footer>
 
 <br>
+{% endcomment %}
+
+<div class="card">
+  <div class="card-header">
+    <h5>{{ lab.title }}</h5>
+  </div>
+  <div class="card-body">
+    <p>Objective:</p>
+    <p class="card-text">{{ lab.description }}</p>
+    <a href="#" class="btn btn-primary">
+      Go to Lab
+    </a>
+  </div>
+</div>
