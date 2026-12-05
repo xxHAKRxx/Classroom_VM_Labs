@@ -10,6 +10,9 @@ class Lab(models.Model):
     description = models.TextField(blank=True)
     vmid = models.PositiveIntegerField(help_text="Proxmox VM id this lab runs on")
     order = models.PositiveIntegerField(default=0)
+    due_date = models.DateTimeField(null=True, blank=True)
+    max_points = models.PositiveIntegerField(default=0)
+    current_points = models.PositiveIntegerField(blank=True, default=0)
 
     class Meta:
         ordering = ["order", "id"]
