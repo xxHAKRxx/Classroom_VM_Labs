@@ -62,7 +62,8 @@
       <span class="navbar-brand mb-0 h1 fs-5"><i class="bi bi-hdd-network me-2"></i>VM Lab Workspace</span>
     </div>
     <div class="d-flex align-items-center gap-3 text-light small">
-      <span><i class="bi bi-person-circle me-1"></i>{{ proxmox_username }}</span>
+      <span><i class="bi bi-person-circle me-1"></i> {{ proxmox_username }}</span>
+      <span><a href="{% url 'classroom_list' %}" class="btn btn-sm btn-danger">Exit Lab</a></span>
       <form method="post" action="{% url 'logout' %}" class="m-0">
         {% csrf_token %}
         <button class="btn btn-sm btn-outline-light" type="submit"><i class="bi bi-box-arrow-right"></i> Log out</button>
