@@ -35,11 +35,13 @@ ClassroomVMApp
 <div class="card">
   <div class="card-header">
     <h5>{{ lab.title }}</h5>
+    <p class="card-text text-end">Due: XX/XX/XXXX</p>
+    <p class="card-text text-end">Score: XX/XX</p>
   </div>
   <div class="card-body">
     <p>Objective:</p>
     <p class="card-text">{{ lab.description }}</p>
-    <a href="#" class="btn btn-primary">
+    <a href="{% url "workspace" lab.pk %}" class="btn btn-primary">
       Go to Lab
     </a>
   </div>

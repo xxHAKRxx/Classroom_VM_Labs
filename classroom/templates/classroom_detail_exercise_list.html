@@ -31,7 +31,7 @@ ClassroomVMApp
 
     <div class='row'>
         <div class='d-flex flex-column-reverse'>
-            {% for exercise in object.exercises.all %}
+            {% for lab in classroom.labs.all %}
                 <div class="exercise-card">
                     {% include "partials/_exercise_card.html" %}
                 </div>
