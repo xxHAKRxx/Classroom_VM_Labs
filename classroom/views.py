@@ -11,7 +11,11 @@ from django.views.generic import ListView, CreateView, DetailView, FormView
 from django.views.generic.detail import SingleObjectMixin
 from django.views.generic.edit import UpdateView, DeleteView
 
-from .models import Classroom
+from .models import (
+    Classroom,
+    best_attempt_points_by_classroom,
+    best_attempts_by_lab,
+)
 # from .forms import SubmissionForm
 
 
@@ -20,6 +24,19 @@ class ClassroomListView(LoginRequiredMixin, ListView):
 
     model = Classroom
     template_name = "classroom_list.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        points_by_classroom = best_attempt_points_by_classroom(self.request.user)
+        for classroom in context["classroom_list"]:
+            classroom.student_earned_points = points_by_classroom.get(
+                classroom.pk,
+                0,
+            )
+            classroom.student_score = classroom.score_for(
+                classroom.student_earned_points,
+            )
+        return context
 
 
 class ClassroomUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
@@ -71,6 +88,22 @@ class ClassroomDetailExerciseListView(LoginRequiredMixin, DetailView):
 
     model = Classroom
     template_name = "classroom_detail_exercise_list.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        classroom = self.object
+        labs = list(classroom.labs.all())
+        best_attempts = best_attempts_by_lab(self.request.user, classroom)
+        for lab in labs:
+            lab.best_attempt = best_attempts.get(lab.pk)
+        context["labs"] = labs
+        classroom.student_earned_points = best_attempt_points_by_classroom(
+            self.request.user,
+        ).get(classroom.pk, 0)
+        classroom.student_score = classroom.score_for(
+            classroom.student_earned_points,
+        )
+        return context
 
 
 # class ExerciseUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):

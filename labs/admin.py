@@ -17,7 +17,8 @@ class QuestionInline(admin.StackedInline):
 
 @admin.register(Lab)
 class LabAdmin(admin.ModelAdmin):
-    list_display = ["title", "vmid", "order"]
+    list_display = ["title", "vmid", "order", "max_attempts"]
+    list_editable = ["max_attempts"]
     inlines = [TaskInline]
 
 

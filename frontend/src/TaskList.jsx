@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { postJSON } from './api.js';
 import Question from './Question.jsx';
 
 // Column 2: the selected lab's tasks, as an accordion (one task open at a time).
@@ -6,10 +7,15 @@ import Question from './Question.jsx';
 //   lab     the lab from /api/labs/<id>/, or null while it's loading
 //   done    which tasks are finished, e.g. { 1: true }
 //   onDone  a function to call when a task's answers are submitted
-export default function TaskList({ lab, done, onDone }) {
+export default function TaskList({ lab, done, onDone, onAttemptSaved }) {
   // Which task is expanded: 0 = the first one, -1 = none.
   // (Hooks like useState must come before any early `return` below.)
   const [openIndex, setOpenIndex] = useState(0);
+  const taskForms = useRef({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
+  const [submitNotice, setSubmitNotice] = useState(null);
+  const [submissionResults, setSubmissionResults] = useState(null);
 
   // ---- Still loading ----
   if (lab === null) {
@@ -23,17 +29,59 @@ export default function TaskList({ lab, done, onDone }) {
   // ---- Progress bar numbers, worked out from the props on every render ----
   const doneCount = lab.tasks.filter((task) => done[task.id]).length;
   const percent = lab.tasks.length > 0 ? (doneCount / lab.tasks.length) * 100 : 0;
+  const allTasksDone = lab.tasks.length > 0 && doneCount === lab.tasks.length;
+  const attemptLimitReached = (
+    lab.max_attempts !== null && lab.attempts_used >= lab.max_attempts
+  );
 
-  // ---- When a task's form is submitted ----
-  function handleSubmit(event, task, index) {
+  // Keep each task's answers in React until the full exercise is submitted.
+  function handleTaskSubmit(event, task, index) {
     event.preventDefault(); // stop the browser's normal form submit, which would reload the page
 
     // Read every input in this form by its `name`, e.g. { q1: "/home/student", q2: "-a" }
-    const answers = Object.fromEntries(new FormData(event.target));
-    console.log('Answers for task', task.id, answers); // TODO: send to Django (see REACT_GUIDE.md)
+    setSubmitError(null);
+    setSubmitNotice(null);
+    onDone(task.id);
+    setOpenIndex(index + 1);
+  }
 
-    onDone(task.id);         // tell App this task is finished
-    setOpenIndex(index + 1); // open the next task
+  async function handleExerciseSubmit() {
+    if (!allTasksDone || attemptLimitReached || isSubmitting) return;
+
+    setIsSubmitting(true);
+    setSubmitError(null);
+    setSubmitNotice(null);
+
+    try {
+      const answers = Object.fromEntries(
+        lab.tasks.map((task) => {
+          const form = taskForms.current[task.id];
+          if (!form) {
+            throw new Error(`Could not read answers for task ${task.id}.`);
+          }
+          return [task.id, Object.fromEntries(new FormData(form))];
+        }),
+      );
+      const result = await postJSON('/api/classroom/exercise-attempts/', {
+        lab_id: lab.id,
+        answers,
+      });
+      onAttemptSaved(result.attempts_used);
+      setSubmissionResults(result.results);
+      const attemptScore = result.score === null
+        ? 'No score is available for this Lab.'
+        : `Lab score: ${result.score}% (${result.earned_points}/${result.max_points} points).`;
+      const classroomScore = result.classroom_score === null
+        ? 'No classroom score is available.'
+        : `Your classroom score: ${result.classroom_score}% (${result.classroom_earned_points}/${result.classroom_max_points} points).`;
+      setSubmitNotice(`Exercise attempt recorded. ${attemptScore} ${classroomScore}`);
+      setOpenIndex(0);
+      window.location.assign(result.redirect_url);
+    } catch (error) {
+      setSubmitError(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -51,6 +99,10 @@ export default function TaskList({ lab, done, onDone }) {
             {doneCount}/{lab.tasks.length}
           </small>
         </div>
+        <p className="text-body-secondary small mt-2 mb-0">
+          Exercise attempts: {lab.attempts_used}
+          {lab.max_attempts !== null && ` / ${lab.max_attempts}`}
+        </p>
       </div>
 
       {/* ---- The tasks ---- */}
@@ -96,21 +148,75 @@ export default function TaskList({ lab, done, onDone }) {
                     <div dangerouslySetInnerHTML={{ __html: task.instructions }} />
                     <hr />
                     <h6 className="text-uppercase text-body-secondary small fw-bold">Questions</h6>
-                    <form onSubmit={(event) => handleSubmit(event, task, index)}>
-                      {task.questions.map((question) => (
-                        <Question key={question.id} question={question} />
-                      ))}
-                      <div className="d-flex justify-content-end">
-                        <button type="submit" className="btn btn-sm btn-primary">
-                          {done[task.id] ? 'Update answers' : 'Submit'}
-                        </button>
-                      </div>
+                    <form
+                      ref={(form) => {
+                        taskForms.current[task.id] = form;
+                      }}
+                      onChange={() => {
+                        setSubmissionResults(null);
+                        setSubmitNotice(null);
+                      }}
+                      onSubmit={(event) => handleTaskSubmit(event, task, index)}
+                    >
+                      <fieldset
+                        className="border-0 p-0 m-0"
+                        disabled={attemptLimitReached || isSubmitting}
+                      >
+                        {task.questions.map((question) => (
+                          <Question
+                            key={question.id}
+                            question={question}
+                            isCorrect={submissionResults?.[task.id]?.[question.id]}
+                          />
+                        ))}
+                        <div className="d-flex justify-content-end">
+                          <button
+                            type="submit"
+                            className="btn btn-sm btn-primary"
+                            disabled={attemptLimitReached}
+                          >
+                            {done[task.id] ? 'Update' : 'Check'}
+                          </button>
+                        </div>
+                      </fieldset>
                     </form>
                   </div>
                 </div>
               </div>
             );
           })}
+        </div>
+      </div>
+      <div className="p-3 border-top bg-body-tertiary">
+        {!allTasksDone && !attemptLimitReached && (
+          <p className="small text-body-secondary mb-2">
+            Please answer all questions before submitting.
+          </p>
+        )}
+        {attemptLimitReached && (
+          <div className="alert alert-warning mb-2" role="status">
+            You have reached the attempt limit for this exercise.
+          </div>
+        )}
+        {submitError && (
+          <div className="alert alert-danger mb-2" role="alert">
+            {submitError}
+          </div>
+        )}
+        {submitNotice && (
+          <div className="alert alert-success mb-2" role="status">
+            {submitNotice}
+          </div>
+        )}
+        <div className="d-flex justify-content-end">
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={!allTasksDone || attemptLimitReached || isSubmitting}
+            onClick={handleExerciseSubmit}
+          >
+            {isSubmitting ? 'Submitting exercise...' : 'Submit'}
+          </button>
         </div>
       </div>
     </section>

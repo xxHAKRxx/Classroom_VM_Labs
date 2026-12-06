@@ -17,8 +17,8 @@ ClassroomVMApp
     </a>
   </div>
   <div class="card-footer">
-    <p>Points: {{ classroom.earned_points }} / {{ classroom.max_points }}</p>
-    <p>Score: {{ classroom.score }}%</p>
+    <p>Your exercise points: {{ classroom.student_earned_points }} / {{ classroom.max_points }}</p>
+    <p>Your classroom score: {% if classroom.max_points %}{{ classroom.student_score }}%{% else %}-{% endif %}</p>
   </div>
 </div>
 <br>

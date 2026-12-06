@@ -7,6 +7,7 @@ ClassroomVMApp
 from django.urls import path
 from django.views.generic import RedirectView
 
+from .api_views import ExerciseAttemptCreateAPIView
 from .views import (
     ClassroomListView,
     ClassroomDetailExerciseListView,
@@ -14,6 +15,11 @@ from .views import (
     )
 
 urlpatterns = [
+    path(
+        "api/classroom/exercise-attempts/",
+        ExerciseAttemptCreateAPIView.as_view(),
+        name="exercise_attempt_create",
+    ),
     path(
         "<int:pk>/<int:crn>/",
         ClassroomDetailExerciseListView.as_view(),

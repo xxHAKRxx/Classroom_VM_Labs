@@ -36,6 +36,7 @@ export default function App({ vms }) {
 
     let ignore = false; // becomes true if the student picks another lab before this one arrives
     setLab(null);       // TaskList shows "Loading..." while lab is null
+    setDone({});
 
     getJSON(`/api/labs/${selectedId}/`)
       .then((data) => {
@@ -54,7 +55,14 @@ export default function App({ vms }) {
   // State must be replaced, not changed in place, so make a new object
   // with everything in `done` plus this task.
   function markDone(taskId) {
-    setDone({ ...done, [taskId]: true });
+    setDone((current) => ({ ...current, [taskId]: true }));
+  }
+
+  function recordAttempt(attemptsUsed) {
+    setLab((current) => (
+      current ? { ...current, attempts_used: attemptsUsed } : current
+    ));
+    setDone({});
   }
 
   // ---- What to draw ----
@@ -79,7 +87,13 @@ export default function App({ vms }) {
     <>
       <LabList labs={labs} selectedId={selectedId} onSelect={setSelectedId} />
       {/* key: a different lab gets a brand-new TaskList, so its first task opens */}
-      <TaskList key={selectedId} lab={lab} done={done} onDone={markDone} />
+      <TaskList
+        key={selectedId}
+        lab={lab}
+        done={done}
+        onDone={markDone}
+        onAttemptSaved={recordAttempt}
+      />
       {/* lab?.vmid is undefined while the lab is loading (lab is null) */}
       <VmPane vmid={lab?.vmid} vms={vms} />
     </>

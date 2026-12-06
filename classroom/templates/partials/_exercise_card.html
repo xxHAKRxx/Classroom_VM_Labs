@@ -36,7 +36,15 @@ ClassroomVMApp
   <div class="card-header">
     <h5>{{ lab.title }}</h5>
     <p class="card-text text-end">Due: {{ lab.due_date }}</p>
-    <p class="card-text text-end">Score: {{ lab.current_points }}/{{ lab.max_points }}</p>
+    <p class="card-text text-end">
+      Best score:
+      {% if lab.best_attempt %}
+        {{ lab.best_attempt.earned_points }} / {{ lab.best_attempt.max_points }} points
+        {% if lab.best_attempt.max_points %}({{ lab.best_attempt.score }}%){% endif %}
+      {% else %}
+        Not attempted (0 / {{ lab.max_points }} points)
+      {% endif %}
+    </p>
   </div>
   <div class="card-body">
     <p>Objective:</p>
