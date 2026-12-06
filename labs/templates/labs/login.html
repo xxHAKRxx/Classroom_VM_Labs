@@ -28,7 +28,7 @@
         <form method="post">
           {% csrf_token %}
           <div class="mb-3">
-            <label class="form-label" for="id_username">Username</label>
+            <label class="form-label" for="id_username">Username or Email</label>
             <input class="form-control" id="id_username" name="username" placeholder="student1"
                    value="{{ form.username.value|default:'' }}" required autofocus>
             <div class="form-text">Realm defaults to <code>@pve</code> if you leave it off.</div>
@@ -40,6 +40,7 @@
           <input type="hidden" name="next" value="{{ next }}">
           <button class="btn btn-primary w-100" type="submit">Log in</button>
         </form>
+        <p class="text-body-secondary small mt-3 mb-0">Don't have an account? <a href="{% url 'signup' %}">Sign up</a></p>
       </div>
     </div>
   </main>

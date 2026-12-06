@@ -11,12 +11,7 @@ ClassroomVMApp
 <div class="container">
     <div class="bg-secondary">
         <div class="px-4 py-5 my-5 text-center">
-            {% if user.is_authenticated %}
-                <h1>Welcome, {{ request.user.username }}!</h1>
-            {% else %}
-                <h1>Welcome, User!</h1>
-                <p>Please sign in to view your classes.</p>
-            {% endif %}
+            <h1>Welcome, {{ request.user.username }}!</h1>
             <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
             </div>
         </div>

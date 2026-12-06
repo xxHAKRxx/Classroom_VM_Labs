@@ -2,7 +2,7 @@
 # Webhooks
 # Dec 05 2025
 
-from django.urls import reverse_lazy
+from django.urls import reverse_lazy, reverse
 from django.views.generic import CreateView, DetailView, UpdateView
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 
@@ -22,7 +22,6 @@ class AccountDetailView(LoginRequiredMixin, DetailView):
 
     model = CustomUser
     template_name = "account_detail.html"
-    pk_url_kwarg = "id"
 
 class AccountUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     '''Account Edit View'''
@@ -39,3 +38,7 @@ class AccountUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     def test_func(self):
         obj = self.get_object()
         return obj.username == self.request.user.username
+
+    def get_success_url(self):
+        user = self.get_object()
+        return reverse("account_detail", kwargs={"pk": user.pk})

@@ -8,13 +8,14 @@
             <div class="px-4 py-5 my-5 text-center">
                 <h1>My Profile</h1>
             </div>
-            <a class="btn btn-success" href="{% url 'account_edit' %}">Edit Profile</a>
-            <div>
-                <p><strong>Username:</strong> {{ user.username }}</p>
-                <p><strong>Email:</strong> {{ user.email }}</p>
-                <p><strong>First Name:</strong> {{ user.first_name }}</p>
-                <p><strong>Last Name:</strong> {{ user.last_name }}</p>
-            </div>
+        </div>
+        <a class="btn btn-success" href="{% url 'account_edit' request.user.pk %}">Edit Profile</a>
+        <hr>
+        <div>
+            <p><strong>Username:</strong> {{ request.user.username }}</p>
+            <p><strong>Email:</strong> {{ request.user.email }}</p>
+            <p><strong>First Name:</strong> {{ request.user.first_name }}</p>
+            <p><strong>Last Name:</strong> {{ request.user.last_name }}</p>
         </div>
     </div>
 {% endblock content %}
