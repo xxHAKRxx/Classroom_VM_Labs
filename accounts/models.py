@@ -20,7 +20,7 @@ class CustomUser(AbstractUser):
         Password
     '''
 
-    username = None
+    username = models.CharField(lazytxt("username"), unique=True, default="foodoe")
     email = models.EmailField(lazytxt("email address"), unique=True)
     first_name = models.CharField()
     last_name = models.CharField()
