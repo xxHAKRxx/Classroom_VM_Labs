@@ -83,6 +83,7 @@
 
   <!-- Data only Django can provide (it needs the Proxmox ticket). React reads it in main.jsx. -->
   {{ vms|json_script:"vms-data" }}
+  {{ initial_lab_id|json_script:"initial-lab-id" }}
   {% csrf_token %}
 
   <script>

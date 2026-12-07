@@ -1,3 +1,7 @@
+# Lee Kusowski
+# ClassroomVMApp
+# 12-06-2026
+
 from django.db import models
 from django.apps import apps
 from django.core.validators import MinValueValidator

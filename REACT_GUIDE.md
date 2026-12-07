@@ -1198,14 +1198,15 @@ How it works:
 2. **While loading** (`lab === null`), it shows "Loading..." and stops there.
 3. **Progress** (`doneCount`, `percent`) is calculated on every render from `lab` and `done`.
    It isn't stored in state, because it can always be worked out from data React already has.
-4. **`handleSubmit`** runs when a task's form is submitted:
+4. **`handleTaskSubmit`** runs when a task's form is submitted:
    - `event.preventDefault()` stops the browser's normal form submission, which would reload
      the page.
    - [`new FormData(event.target)`](https://developer.mozilla.org/en-US/docs/Web/API/FormData)
      reads every input in the form by its `name`, and `Object.fromEntries` turns that into a
      plain object like `{ q1: "/home/student", q2: "-a" }`.
-   - It keeps the answers in React, tells `App` the task is done, and opens the next task.
-     After all task forms are complete, the student submits one exercise attempt to Django.
+   - It sends the answers to Django to check them, displays which are correct or incorrect,
+     tells `App` the task has been checked, and opens the next task. After all task forms are
+     checked, the student can submit one exercise attempt to Django.
 5. **The header** shows the lab's title, description and progress bar.
 6. **The accordion** draws every task. Each task's header button sets `openIndex`, and its
    body gets Bootstrap's `collapse show` classes when open
@@ -1602,10 +1603,12 @@ and `python manage.py migrate`.
   the classroom app. In the Django admin, instructors can set a maximum number of attempts
   per Lab; leave it blank for unlimited attempts. Attempts are associated with the logged-in
   student and retain each submission as a separate record. Instructors set each question's
-  correct answer in the question form. Django compares answers after trimming surrounding
-  whitespace, awards equal shares of the Lab's maximum points, and returns the per-question
-  results without exposing correct answers in the question API. A student's classroom score
-  counts their best attempt for each Lab, summed against the Classroom's maximum points.
+  correct answer in the question form. Task checks compare answers after trimming surrounding
+  whitespace and report per-question correctness without exposing the correct answer. Exercise
+  submission is separate and awards equal shares of the Lab's maximum points, allowing partial
+  credit. A student's classroom score counts their best attempt for each Lab, summed against
+  the Classroom's maximum points; that maximum is the sum of all Labs' maximum points in the
+  Classroom.
 - **Show each student only their labs.** Override `get_queryset()` in the API views to
   filter by `self.request.user`.
 - **Instant updates while developing.** Vite's dev server can update the page as you save,

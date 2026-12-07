@@ -20,7 +20,6 @@ class ExerciseAttemptAPITests(TestCase):
             class_name="Test class",
             crn=12345,
             description="",
-            max_points=100,
             earned_points=0,
         )
         self.lab = Lab.objects.create(
@@ -133,6 +132,47 @@ class ExerciseAttemptAPITests(TestCase):
         self.assertEqual(response.json()["classroom_max_points"], 100)
         self.assertEqual(response.json()["classroom_score"], "45.00")
 
+    def test_task_check_reports_incorrect_answers_without_saving_attempt(self):
+        url = reverse("task_answer_check", kwargs={"pk": self.first_task.pk})
+        response = self.client.post(
+            url,
+            {"answers": {f"q{self.first_question.pk}": "First"}},
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()["is_correct"])
+        self.assertFalse(
+            response.json()["results"][str(self.first_question.pk)]
+        )
+        self.assertNotIn("correct_answer", response.json())
+        self.assertFalse(ExerciseAttempt.objects.exists())
+
+    def test_task_check_accepts_trimmed_correct_answer(self):
+        url = reverse("task_answer_check", kwargs={"pk": self.first_task.pk})
+        response = self.client.post(
+            url,
+            {"answers": {f"q{self.first_question.pk}": " first "}},
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["is_correct"])
+        self.assertTrue(
+            response.json()["results"][str(self.first_question.pk)]
+        )
+        self.assertFalse(ExerciseAttempt.objects.exists())
+
+    def test_task_check_rejects_answers_for_another_task(self):
+        url = reverse("task_answer_check", kwargs={"pk": self.first_task.pk})
+        response = self.client.post(
+            url,
+            {"answers": {f"q{self.second_question.pk}": "second"}},
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+
     def test_classroom_score_uses_best_attempt_per_lab(self):
         perfect_attempt = self.submit()
         lower_attempt = self.submit(answers={
@@ -154,6 +194,15 @@ class ExerciseAttemptAPITests(TestCase):
         self.assertEqual(second_lab_attempt.json()["classroom_score"], "100.00")
         self.classroom.refresh_from_db()
         self.assertEqual(self.classroom.earned_points, 0)
+
+    def test_classroom_max_points_sums_each_labs_maximum(self):
+        self.assertEqual(self.classroom.max_points, 100)
+
+        self.second_lab.max_points = 25
+        self.second_lab.save(update_fields=["max_points"])
+
+        classroom = Classroom.objects.get(pk=self.classroom.pk)
+        self.assertEqual(classroom.max_points, 115)
 
     def test_classroom_score_is_scoped_to_the_current_student(self):
         other_user = get_user_model().objects.create_user(

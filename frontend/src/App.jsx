@@ -7,13 +7,13 @@ import VmPane from './VmPane.jsx';
 // App is the top component. It owns the data that more than one column needs,
 // loads it from the API, and passes pieces of it down to the three columns as props.
 // `vms` comes from main.jsx (Django put it in the page).
-export default function App({ vms }) {
+export default function App({ vms, initialLabId }) {
   // ---- State ----
   const [labs, setLabs] = useState([]);               // short list for the sidebar
   const [labsLoaded, setLabsLoaded] = useState(false);
-  const [selectedId, setSelectedId] = useState(null); // id of the lab the student clicked
+  const [selectedId, setSelectedId] = useState(initialLabId ?? null);
   const [lab, setLab] = useState(null);               // full details of that lab (null = loading)
-  const [done, setDone] = useState({});               // finished tasks, e.g. { 1: true, 4: true }
+  const [done, setDone] = useState({});               // checked tasks, e.g. { 1: true, 4: true }
   const [error, setError] = useState(null);           // message to show if a request fails
 
   // ---- Effect 1: once, when the page loads, get the list of labs ----
@@ -23,7 +23,9 @@ export default function App({ vms }) {
       .then((data) => {
         setLabs(data);
         setLabsLoaded(true);
-        if (data.length > 0) setSelectedId(data[0].id); // start on the first lab
+        if (data.length > 0) {
+          setSelectedId((current) => current ?? data[0].id);
+        }
       })
       .catch((err) => setError(err.message));
   }, []);
@@ -51,11 +53,9 @@ export default function App({ vms }) {
     };
   }, [selectedId]);
 
-  // Called by TaskList when a task's answers are submitted.
-  // State must be replaced, not changed in place, so make a new object
-  // with everything in `done` plus this task.
-  function markDone(taskId) {
-    setDone((current) => ({ ...current, [taskId]: true }));
+  // Called when a task becomes checked or its answers change.
+  function markDone(taskId, isDone = true) {
+    setDone((current) => ({ ...current, [taskId]: isDone }));
   }
 
   function recordAttempt(attemptsUsed) {
@@ -85,7 +85,7 @@ export default function App({ vms }) {
   // because the page's CSS expects them directly inside <div id="react-root" class="workspace">.
   return (
     <>
-      <LabList labs={labs} selectedId={selectedId} onSelect={setSelectedId} />
+      {/* <LabList labs={labs} selectedId={selectedId} onSelect={setSelectedId} /> */}
       {/* key: a different lab gets a brand-new TaskList, so its first task opens */}
       <TaskList
         key={selectedId}

@@ -1,7 +1,7 @@
 """
 Lee Kusowski
 ClassroomVMApp
-12-1-2026
+12-06-2026
 """
 
 from decimal import Decimal
@@ -9,6 +9,7 @@ from decimal import ROUND_HALF_UP
 
 from django.db import models
 from django.conf import settings
+from django.utils.functional import cached_property
 
 class Classroom(models.Model):
     '''Model for Classroom'''
@@ -22,10 +23,14 @@ class Classroom(models.Model):
     class_name = models.CharField(max_length=50)
     crn = models.IntegerField(blank=True)
     description = models.TextField(blank=True)
-    max_points = models.IntegerField()
-    earned_points = models.IntegerField(blank=True)
+    earned_points = models.IntegerField(blank=True, default=0)
     created = models.DateTimeField(auto_now_add = True)
     updated = models.DateTimeField(auto_now = True)
+
+    @cached_property
+    def max_points(self):
+        """Return the sum of the maximum points for this classroom's Labs."""
+        return self.labs.aggregate(total=models.Sum("max_points"))["total"] or 0
 
     @property
     def score(self):

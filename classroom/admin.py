@@ -1,6 +1,6 @@
 # Lee Kusowski
 # ClassroomVMApp
-# 3-8-2026
+# 12-06-2026
 
 from django.contrib import admin
 
@@ -23,6 +23,7 @@ from .models import Classroom, ExerciseAttempt
 
 class ClassroomAdmin(admin.ModelAdmin):
     '''Admin View for Classrooms'''
+    readonly_fields = ("earned_points",)
     inlines = [
         
     ]

@@ -1,15 +1,26 @@
+# Lee Kusowski
+# AI Assisted
+# ClassroomVMApp
+# 12-06-2026
+
 from decimal import Decimal, ROUND_HALF_UP
 
 from django.db import transaction
+from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from rest_framework import generics, serializers, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from labs.models import Lab, Question
+from labs.models import Lab, Question, Task
 
 from .models import ExerciseAttempt, best_attempt_points_by_classroom
-from .serializers import ExerciseAttemptSerializer
+from .serializers import ExerciseAttemptSerializer, TaskAnswerCheckSerializer
+
+
+def answer_is_correct(submitted, correct_answer):
+    correct_answer = correct_answer.strip()
+    return bool(correct_answer) and submitted.strip() == correct_answer
 
 
 def grade_exercise(lab, answers):
@@ -23,8 +34,7 @@ def grade_exercise(lab, answers):
 
     for question in questions:
         submitted = answers[str(question.task_id)].get(str(question.pk), "")
-        correct_answer = question.correct_answer.strip()
-        is_correct = bool(correct_answer) and submitted.strip() == correct_answer
+        is_correct = answer_is_correct(submitted, question.correct_answer)
         results.setdefault(str(question.task_id), {})[str(question.pk)] = is_correct
         correct_count += is_correct
 
@@ -35,6 +45,43 @@ def grade_exercise(lab, answers):
         ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
     return results, earned_points
+
+
+class TaskAnswerCheckAPIView(generics.GenericAPIView):
+    """Check a task's answers without creating an exercise attempt."""
+
+    serializer_class = TaskAnswerCheckSerializer
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        task = get_object_or_404(
+            Task.objects.prefetch_related("questions"),
+            pk=kwargs["pk"],
+        )
+        answers = serializer.validated_data["answers"]
+        question_keys = {f"q{question.pk}" for question in task.questions.all()}
+        if not set(answers).issubset(question_keys):
+            raise serializers.ValidationError({
+                "answers": "Answers must refer to questions belonging to this task."
+            })
+
+        results = {
+            str(question.pk): answer_is_correct(
+                answers.get(f"q{question.pk}", ""),
+                question.correct_answer,
+            )
+            for question in task.questions.all()
+        }
+        return Response(
+            {
+                "task_id": task.pk,
+                "is_correct": all(results.values()),
+                "results": results,
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 class ExerciseAttemptCreateAPIView(generics.GenericAPIView):

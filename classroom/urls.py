@@ -1,13 +1,13 @@
 """
 Lee Kusowski
 ClassroomVMApp
-3-5-2026
+12-06-2026
 """
 
 from django.urls import path
 from django.views.generic import RedirectView
 
-from .api_views import ExerciseAttemptCreateAPIView
+from .api_views import ExerciseAttemptCreateAPIView, TaskAnswerCheckAPIView
 from .views import (
     ClassroomListView,
     ClassroomDetailExerciseListView,
@@ -15,6 +15,11 @@ from .views import (
     )
 
 urlpatterns = [
+    path(
+        "api/classroom/tasks/<int:pk>/check/",
+        TaskAnswerCheckAPIView.as_view(),
+        name="task_answer_check",
+    ),
     path(
         "api/classroom/exercise-attempts/",
         ExerciseAttemptCreateAPIView.as_view(),

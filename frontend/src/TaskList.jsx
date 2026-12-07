@@ -1,3 +1,7 @@
+// Lee Kusowski
+// ClassroomVMApp
+// 12-06-2026
+
 import { useRef, useState } from 'react';
 import { postJSON } from './api.js';
 import Question from './Question.jsx';
@@ -5,8 +9,8 @@ import Question from './Question.jsx';
 // Column 2: the selected lab's tasks, as an accordion (one task open at a time).
 // App gives it:
 //   lab     the lab from /api/labs/<id>/, or null while it's loading
-//   done    which tasks are finished, e.g. { 1: true }
-//   onDone  a function to call when a task's answers are submitted
+//   done    which tasks have been checked, e.g. { 1: true }
+//   onDone  a function to call when a task's answers are checked
 export default function TaskList({ lab, done, onDone, onAttemptSaved }) {
   // Which task is expanded: 0 = the first one, -1 = none.
   // (Hooks like useState must come before any early `return` below.)
@@ -34,15 +38,33 @@ export default function TaskList({ lab, done, onDone, onAttemptSaved }) {
     lab.max_attempts !== null && lab.attempts_used >= lab.max_attempts
   );
 
-  // Keep each task's answers in React until the full exercise is submitted.
-  function handleTaskSubmit(event, task, index) {
+  async function handleTaskSubmit(event, task, index) {
     event.preventDefault(); // stop the browser's normal form submit, which would reload the page
-
-    // Read every input in this form by its `name`, e.g. { q1: "/home/student", q2: "-a" }
+    const answers = Object.fromEntries(new FormData(event.currentTarget));
     setSubmitError(null);
     setSubmitNotice(null);
-    onDone(task.id);
-    setOpenIndex(index + 1);
+    setIsSubmitting(true);
+
+    try {
+      const result = await postJSON(`/api/classroom/tasks/${task.id}/check/`, {
+        answers,
+      });
+      setSubmissionResults((current) => ({
+        ...current,
+        [task.id]: result.results,
+      }));
+      onDone(task.id);
+      setSubmitNotice(
+        result.is_correct
+          ? `All answers for Task ${index + 1} are correct.`
+          : `Task ${index + 1} has incorrect answers. Review the marked questions and try again.`,
+      );
+      setOpenIndex(index + 1);
+    } catch (error) {
+      setSubmitError(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   async function handleExerciseSubmit() {
@@ -115,6 +137,9 @@ export default function TaskList({ lab, done, onDone, onAttemptSaved }) {
         <div className="accordion">
           {lab.tasks.map((task, index) => {
             const isOpen = index === openIndex;
+            const taskResults = submissionResults?.[task.id];
+            const hasIncorrectAnswer = taskResults
+              && Object.values(taskResults).some((isCorrect) => !isCorrect);
             return (
               <div className="accordion-item" key={task.id}>
                 {/* Clickable task header: opens this task, or closes it if it's already open */}
@@ -125,8 +150,10 @@ export default function TaskList({ lab, done, onDone, onAttemptSaved }) {
                     onClick={() => setOpenIndex(isOpen ? -1 : index)}
                   >
                     <span className="task-status me-2">
-                      {/* Green check if finished, empty circle if not */}
-                      {done[task.id] ? (
+                      {/* Red x marks incorrect answers; otherwise show checked or unchecked. */}
+                      {hasIncorrectAnswer ? (
+                        <i className="bi bi-x-circle-fill text-danger" aria-label="Incorrect answers"></i>
+                      ) : done[task.id] ? (
                         <i className="bi bi-check-circle-fill text-success"></i>
                       ) : (
                         <i className="bi bi-circle text-body-tertiary"></i>
@@ -153,8 +180,13 @@ export default function TaskList({ lab, done, onDone, onAttemptSaved }) {
                         taskForms.current[task.id] = form;
                       }}
                       onChange={() => {
-                        setSubmissionResults(null);
+                        setSubmissionResults((current) => {
+                          const updated = { ...current };
+                          delete updated[task.id];
+                          return updated;
+                        });
                         setSubmitNotice(null);
+                        onDone(task.id, false);
                       }}
                       onSubmit={(event) => handleTaskSubmit(event, task, index)}
                     >
@@ -175,7 +207,7 @@ export default function TaskList({ lab, done, onDone, onAttemptSaved }) {
                             className="btn btn-sm btn-primary"
                             disabled={attemptLimitReached}
                           >
-                            {done[task.id] ? 'Update' : 'Check'}
+                            {done[task.id] ? 'Check again' : 'Check answers'}
                           </button>
                         </div>
                       </fieldset>
@@ -190,7 +222,7 @@ export default function TaskList({ lab, done, onDone, onAttemptSaved }) {
       <div className="p-3 border-top bg-body-tertiary">
         {!allTasksDone && !attemptLimitReached && (
           <p className="small text-body-secondary mb-2">
-            Please answer all questions before submitting.
+            Check answers for every task above to enable exercise submission.
           </p>
         )}
         {attemptLimitReached && (

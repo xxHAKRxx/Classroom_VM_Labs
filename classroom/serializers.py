@@ -5,6 +5,12 @@ from labs.models import Lab
 from .models import ExerciseAttempt
 
 
+class TaskAnswerCheckSerializer(serializers.Serializer):
+    answers = serializers.DictField(
+        child=serializers.CharField(allow_blank=True, trim_whitespace=False),
+    )
+
+
 class ExerciseAttemptSerializer(serializers.ModelSerializer):
     lab_id = serializers.PrimaryKeyRelatedField(
         source="lab",
