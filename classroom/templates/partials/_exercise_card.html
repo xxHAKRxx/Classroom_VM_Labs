@@ -47,11 +47,12 @@ ClassroomVMApp
     </p>
   </div>
   <div class="card-body">
-    <p>Objective:</p>
+    <h6><strong>Objective:</strong></h6>
     <p class="card-text">{{ lab.description }}</p>
-    <a href="{% url "workspace" lab.pk %}" class="btn btn-primary">
-      Go to Lab
-    </a>
+    <a href="{% url "workspace" lab.pk %}" class="btn btn-primary">Go to Lab</a>
+    {% if request.user.is_staff %}
+        <a class="btn btn-warning" href="{% url 'admin:labs_lab_change' lab.pk %}">Edit Lab</a>
+    {% endif %}
   </div>
 </div>
 <br>

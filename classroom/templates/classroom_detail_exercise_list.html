@@ -30,9 +30,9 @@ ClassroomVMApp
     </div>
 
     {% if request.user.is_staff %}
-        <a class="btn btn-success" href="{% url 'admin:index' %}">Modify Labs</a>
+        <a class="btn btn-success" href="{% url 'admin:labs_lab_add' %}"><i class="bi bi-plus-circle"></i> Add Lab</a>
+        <hr>
     {% endif %}
-    <hr>
 
     <div class='row'>
         <div class='d-flex flex-column-reverse'>

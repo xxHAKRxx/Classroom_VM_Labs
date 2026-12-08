@@ -12,15 +12,13 @@ ClassroomVMApp
     <div class="bg-secondary">
         <div class="px-4 py-5 my-5 text-center">
             <h1>Welcome, {{ request.user.username }}!</h1>
-            <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
-            </div>
         </div>
     </div>
 
     {% if request.user.is_staff %}
-        <a class="btn btn-success" href="{% url 'admin:index' %}">Modify Classes</a>
+        <a class="btn btn-success" href="{% url 'admin:classroom_classroom_add' %}"><i class="bi bi-plus-circle"></i> Add Classroom</a>
+        <hr>
     {% endif %}
-    <hr>
 
     <div class='row'>
         <div class='col-12'>

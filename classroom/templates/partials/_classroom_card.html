@@ -12,9 +12,10 @@ ClassroomVMApp
   </div>
   <div class="card-body">
     <p class="card-text">{{ classroom.description }}</p>
-    <a href="{% url "classroom_detail_exercise_list" classroom.pk classroom.crn %}" class="btn btn-primary">
-      To Classroom
-    </a>
+    <a class="btn btn-primary" href="{% url "classroom_detail_exercise_list" classroom.pk classroom.crn %}">To Classroom</a>
+    {% if request.user.is_staff %}
+        <a class="btn btn-warning" href="{% url 'admin:classroom_classroom_change' classroom.pk %}">Edit Classroom</a>
+    {% endif %}
   </div>
   <div class="card-footer">
     <p>Your exercise points: {{ classroom.student_earned_points }} / {{ classroom.max_points }}</p>

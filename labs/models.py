@@ -12,7 +12,7 @@ class Lab(models.Model):
     classroom = models.ForeignKey(apps.get_model("classroom", "Classroom", False),
                                    on_delete=models.CASCADE, related_name="labs", default=None)
     title = models.CharField(max_length=100)
-    icon = models.CharField(max_length=50, default="bi-terminal")  # a Bootstrap Icons class
+    icon = models.CharField(max_length=50, default="bi-terminal", help_text="Refer to the Bootstrap Icons documentation for icons. Do not delete the 'bi-' prefix.")
     description = models.TextField(blank=True)
     vmid = models.PositiveIntegerField(help_text="Proxmox VM id this lab runs on")
     order = models.PositiveIntegerField(default=0)
@@ -52,8 +52,8 @@ class Question(models.Model):
     task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="questions")
     kind = models.CharField(max_length=10, choices=KIND_CHOICES, default="text")
     label = models.CharField(max_length=300, help_text="HTML is allowed")
-    options = models.JSONField(default=list, blank=True, help_text='Multiple choice only, e.g. ["-a", "-l"]')
-    correct_answer = models.TextField(help_text="Expected answer; compared after trimming surrounding whitespace.")
+    options = models.JSONField(default=list, blank=True, help_text='If Short or Long Answer, leave blank. If Multiple Choice, put your options in quotes separated by commas. Example: ["Option 1", "Option 2", "Option 3"]')
+    correct_answer = models.TextField(help_text="If Multiple Choice, the correct option should be from the list above without quotes.")
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
