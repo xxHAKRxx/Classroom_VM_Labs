@@ -22,8 +22,7 @@ class CustomUser(AbstractUser):
 
     username = models.CharField(lazytxt("username"), unique=True, default="foodoe")
     email = models.EmailField(lazytxt("email address"), unique=True)
-    first_name = models.CharField()
-    last_name = models.CharField()
+    full_name = models.CharField(lazytxt("full name"), blank=True, default="Foo Doe")
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ['username']
@@ -36,4 +35,4 @@ class CustomUser(AbstractUser):
     
     def __str__(self):
         """CustomUser String Method"""
-        return self.last_name
+        return self.full_name

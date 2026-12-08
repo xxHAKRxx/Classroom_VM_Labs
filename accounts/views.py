@@ -29,8 +29,7 @@ class AccountUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = CustomUser
     fields = (
         "username",
-        "first_name",
-        "last_name",
+        "full_name",
         "email",
     )
     template_name = "account_edit.html"

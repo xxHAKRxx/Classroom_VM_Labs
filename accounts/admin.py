@@ -16,27 +16,25 @@ class CustomUserAdmin(UserAdmin):
     form = CustomUserChangeForm
     model = CustomUser
     list_display = [
-        "first_name",
-        "last_name",
+        "full_name",
         "email",
         "is_staff",
         "is_active",
     ]
     list_filter = [
-        "first_name",
-        "last_name",
+        "full_name",
         "email",
         "is_staff",
         "is_active",
     ]
     fieldsets = (
-        (None, {"fields": ("first_name", "last_name", "email", "password")}),
+        (None, {"fields": ("full_name", "email", "password")}),
         ("Permissions", {"fields": ("is_staff", "is_active", "groups", "user_permissions")}),
     )
     add_fieldsets = (
         (None, {
             "classes": ("wide",),
-            "fields": ("first_name", "last_name", "email", "password1", "password2",
+            "fields": ("full_name", "email", "password1", "password2",
                        "is_staff", "is_active", "groups", "user_permissions")}
         ),
     )
