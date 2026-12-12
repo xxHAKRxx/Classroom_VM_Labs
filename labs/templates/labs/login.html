@@ -22,16 +22,16 @@
         {% if proxmox_error %}
           <div class="alert alert-danger small py-2">{{ proxmox_error }}</div>
         {% elif form.errors %}
-          <div class="alert alert-danger small py-2">Login failed. Check your username and password.</div>
+          <div class="alert alert-danger small py-2">Invalid Login. Check the Proxmox credentials provided by your instructor for spelling mistakes.</div>
         {% endif %}
 
         <form method="post">
           {% csrf_token %}
           <div class="mb-3">
-            <label class="form-label" for="id_username">Username or Email</label>
-            <input class="form-control" id="id_username" name="username" placeholder="student1"
+            <label class="form-label" for="id_username">Email</label>
+            <input class="form-control" id="id_username" name="username"
                    value="{{ form.username.value|default:'' }}" required autofocus>
-            <div class="form-text">Realm defaults to <code>@pve</code> if you leave it off.</div>
+            <div class="form-text">If no email provider is given, it will default to <code>@pve</code>.</div>
           </div>
           <div class="mb-4">
             <label class="form-label" for="id_password">Password</label>

@@ -5,7 +5,7 @@ ClassroomVMApp
 4-06-2026
 {% endcomment %}
 
-{% block title %}{{ classroom.class_name }} Labs{% endblock title %}
+{% block title %}{{ classroom.class_name }}{% endblock title %}
 
 {% comment %} {% block breadcrumbs %}
 <li class="breadcrumb-item">
@@ -30,7 +30,7 @@ ClassroomVMApp
     </div>
 
     {% if request.user.is_staff %}
-        <a class="btn btn-success" href="{% url 'admin:labs_lab_add' %}"><i class="bi bi-plus-circle"></i> Add Lab</a>
+        <a class="btn btn-success" href="{% url 'admin:labs_lab_add' %}"><i class="bi bi-plus-lg"></i> Add Lab</a>
         <hr>
     {% endif %}
 
