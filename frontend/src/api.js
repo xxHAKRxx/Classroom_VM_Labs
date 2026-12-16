@@ -18,3 +18,28 @@ export async function getJSON(url) {
   // Turn the JSON text in the response into JavaScript objects and arrays.
   return response.json();
 }
+
+export async function postJSON(url, data) {
+  const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+  if (!csrfToken) {
+    throw new Error('Django CSRF token is missing from the page.');
+  }
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      'X-CSRFToken': csrfToken,
+    },
+    body: JSON.stringify(data),
+  });
+  const result = await response.json();
+
+  if (!response.ok) {
+    const message = result.detail ?? Object.values(result).flat().join(' ');
+    throw new Error(message || `${response.status} ${response.statusText} from ${url}`);
+  }
+
+  return result;
+}

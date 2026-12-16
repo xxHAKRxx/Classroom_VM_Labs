@@ -2,7 +2,7 @@
 //   "text"      one-line text box
 //   "textarea"  multi-line text box
 //   "radio"     multiple choice, one radio button per option
-export default function Question({ question }) {
+export default function Question({ question, isCorrect }) {
   // Every input is named after the question's database id: q1, q2, ...
   // TaskList's handleSubmit reads the answers by these names.
   const name = `q${question.id}`;
@@ -16,12 +16,18 @@ export default function Question({ question }) {
       dangerouslySetInnerHTML={{ __html: question.label }}
     />
   );
+  const result = typeof isCorrect === 'boolean' && (
+    <div className={`small mt-1 ${isCorrect ? 'text-success' : 'text-danger'}`} role="status">
+      {isCorrect ? 'Correct' : 'Incorrect'}
+    </div>
+  );
 
   if (question.kind === 'textarea') {
     return (
       <div className="mb-3">
         {label}
         <textarea className="form-control form-control-sm" rows={3} id={name} name={name} />
+        {result}
       </div>
     );
   }
@@ -40,6 +46,7 @@ export default function Question({ question }) {
             </label>
           </div>
         ))}
+        {result}
       </div>
     );
   }
@@ -49,6 +56,7 @@ export default function Question({ question }) {
     <div className="mb-3">
       {label}
       <input type="text" className="form-control form-control-sm" id={name} name={name} />
+      {result}
     </div>
   );
 }

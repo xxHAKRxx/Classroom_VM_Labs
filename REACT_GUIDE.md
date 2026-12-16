@@ -1103,7 +1103,7 @@ export default function TaskList({ lab, done, onDone }) {
 
     // Read every input in this form by its `name`, e.g. { q1: "/home/student", q2: "-a" }
     const answers = Object.fromEntries(new FormData(event.target));
-    console.log('Answers for task', task.id, answers); // TODO: send to Django (see REACT_GUIDE.md)
+    // Keep task answers in React until all tasks are complete, then POST one exercise attempt.
 
     onDone(task.id);         // tell App this task is finished
     setOpenIndex(index + 1); // open the next task
@@ -1198,14 +1198,15 @@ How it works:
 2. **While loading** (`lab === null`), it shows "Loading..." and stops there.
 3. **Progress** (`doneCount`, `percent`) is calculated on every render from `lab` and `done`.
    It isn't stored in state, because it can always be worked out from data React already has.
-4. **`handleSubmit`** runs when a task's form is submitted:
+4. **`handleTaskSubmit`** runs when a task's form is submitted:
    - `event.preventDefault()` stops the browser's normal form submission, which would reload
      the page.
    - [`new FormData(event.target)`](https://developer.mozilla.org/en-US/docs/Web/API/FormData)
      reads every input in the form by its `name`, and `Object.fromEntries` turns that into a
      plain object like `{ q1: "/home/student", q2: "-a" }`.
-   - It logs the answers (they aren't saved yet; see *Where to go next*), tells `App` the task
-     is done, and opens the next task.
+   - It sends the answers to Django to check them, displays which are correct or incorrect,
+     tells `App` the task has been checked, and opens the next task. After all task forms are
+     checked, the student can submit one exercise attempt to Django.
 5. **The header** shows the lab's title, description and progress bar.
 6. **The accordion** draws every task. Each task's header button sets `openIndex`, and its
    body gets Bootstrap's `collapse show` classes when open
@@ -1586,7 +1587,7 @@ and `python manage.py migrate`.
 | Console: `Cannot use import statement outside a module` | The `<script>` tag for `workspace.js` is missing `type="module"`. |
 | Red box: `Couldn't load the labs: 403 Forbidden from /api/labs/` | You're not logged in (or your session expired). Log in again. |
 | Red box: `... 404 Not Found from /api/labs/...` | The API URLs aren't in `labs/urls.py`, or they're different from the paths in `App.jsx`. |
-| Sidebar is empty, no error | The database has no labs. Run `python manage.py load_sample_labs`, or add one in the admin. |
+| Sidebar is empty, no error; tasks and VM stay on “Loading...” | The API returned no labs, so there is no lab to select. The workspace now shows an empty-state message. Add a lab in the admin, or run `python manage.py load_sample_labs` to replace the current lab data with the sample labs. |
 | `no such table: labs_lab` | You didn't run `python manage.py makemigrations labs` and `python manage.py migrate`. |
 | Changes to `.jsx` files don't show up | Is `npm run watch` running, and did it finish rebuilding? Then hard-reload the page with **Ctrl+F5** (or **Ctrl+Shift+R**) so the browser doesn't use an old copy of `workspace.js`. |
 | A tutorial's code tries to fetch `http://localhost:8000/...` or mentions CORS | That's the other architecture (see *How this differs from a React tutorial*). Use plain paths like `/api/labs/`; no CORS setup is needed here. |
@@ -1598,14 +1599,16 @@ and `python manage.py migrate`.
 
 ## Where to go next
 
-- **Save the answers.** Right now *Submit* only logs the answers to the browser console.
-  To save them, add an `Answer` model (student, question, text), a DRF `CreateAPIView`, and
-  `POST` the answers from `handleSubmit` with `fetch`. Unlike `GET`, a `POST` must include
-  Django's [CSRF token](https://docs.djangoproject.com/en/5.2/howto/csrf/): read it from the
-  page with `document.querySelector('[name=csrfmiddlewaretoken]').value` and send it in an
-  `X-CSRFToken` header, exactly like the ticket refresh code in `workspace.html` does.
-  Then load each student's saved answers and progress from the API, instead of starting
-  empty on every page load.
+- **Exercise attempts.** Answers for all tasks are saved together as one exercise attempt in
+  the classroom app. In the Django admin, instructors can set a maximum number of attempts
+  per Lab; leave it blank for unlimited attempts. Attempts are associated with the logged-in
+  student and retain each submission as a separate record. Instructors set each question's
+  correct answer in the question form. Task checks compare answers after trimming surrounding
+  whitespace and report per-question correctness without exposing the correct answer. Exercise
+  submission is separate and awards equal shares of the Lab's maximum points, allowing partial
+  credit. A student's classroom score counts their best attempt for each Lab, summed against
+  the Classroom's maximum points; that maximum is the sum of all Labs' maximum points in the
+  Classroom.
 - **Show each student only their labs.** Override `get_queryset()` in the API views to
   filter by `self.request.user`.
 - **Instant updates while developing.** Vite's dev server can update the page as you save,

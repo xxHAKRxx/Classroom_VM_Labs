@@ -1,0 +1,25 @@
+{% comment %}
+Lee Kusowski
+ClassroomVMApp
+3-21-2026
+{% endcomment %}
+
+
+<div class="card">
+  <div class="card-header">
+    <h5>{{ classroom.class_name }}</h5>
+    <p>{{ classroom.instructor }} - {{ classroom.crn }}</p>
+  </div>
+  <div class="card-body">
+    <p class="card-text">{{ classroom.description }}</p>
+    <a class="btn btn-primary" href="{% url "classroom_detail_exercise_list" classroom.pk classroom.crn %}">Enter Classroom</a>
+    {% if request.user.is_staff %}
+        <a class="btn btn-warning" href="{% url 'admin:classroom_classroom_change' classroom.pk %}"><i class="bi bi-wrench"></i> Edit Classroom</a>
+    {% endif %}
+  </div>
+  <div class="card-footer">
+    <p>Your exercise points: {{ classroom.student_earned_points }} / {{ classroom.max_points }}</p>
+    <p>Your classroom score: {% if classroom.max_points %}{{ classroom.student_score }}%{% else %}-{% endif %}</p>
+  </div>
+</div>
+<br>

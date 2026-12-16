@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% comment %}
+Lee Kusowski
+ClassroomVMApp
+4-06-2026
+{% endcomment %}
+
+{% block title %}CompSci Virtual Labs{% endblock title %}
+
+{% block content %}
+<div class="container">
+    <div class="bg-secondary">
+        <div class="px-4 py-5 my-5 text-center">
+            <h1>Welcome, {{ request.user.username }}!</h1>
+        </div>
+    </div>
+
+    {% if request.user.is_staff %}
+        <a class="btn btn-success" href="{% url 'admin:classroom_classroom_add' %}"><i class="bi bi-plus-lg"></i> Add Classroom</a>
+        <hr>
+    {% endif %}
+
+    <div class='row'>
+        <div class='col-12'>
+            {% for classroom in classroom_list %}
+                <div class="classroom-card">
+                    {% include "partials/_classroom_card.html" %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock content %}

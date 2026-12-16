@@ -109,6 +109,7 @@ class WorkspaceView(LoginRequiredMixin, ProxmoxTicketMixin, TemplateView):
             "vms": vms,
             "vm_error": vm_error,
             "proxmox_username": self.auth["username"],
+            "initial_lab_id": self.kwargs["pk"],
         })
         return context
 
