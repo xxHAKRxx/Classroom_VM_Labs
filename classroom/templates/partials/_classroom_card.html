@@ -18,8 +18,10 @@ ClassroomVMApp
     {% endif %}
   </div>
   <div class="card-footer">
-    <p>Your exercise points: {{ classroom.student_earned_points }} / {{ classroom.max_points }}</p>
-    <p>Your classroom score: {% if classroom.max_points %}{{ classroom.student_score }}%{% else %}-{% endif %}</p>
+    {% if not request.user.is_staff %}
+      <p>Your exercise points: {{ classroom.student_earned_points }} / {{ classroom.max_points }}</p>
+      <p>Your classroom score: {% if classroom.max_points %}{{ classroom.student_score }}%{% else %}-{% endif %}</p>
+    {% endif %}
   </div>
 </div>
 <br>
